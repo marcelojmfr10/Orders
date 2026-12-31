@@ -157,14 +157,34 @@ namespace Orders.Backend.Repositories.Implementations
                 };
             }
 
+            if (!CanChange(order.OrderStatus, orderDTO.OrderStatus))
+            {
+                return new ActionResponse<Order>
+                {
+                    WasSuccess = false,
+                    Message = "El estado actual del pedido no permite ese cambio."
+                };
+            }
+
             if (orderDTO.OrderStatus == OrderStatus.Cancelled)
             {
                 await ReturnStockAsync(order);
             }
 
             order.OrderStatus = orderDTO.OrderStatus;
-            _context.Update(order);
-            await _context.SaveChangesAsync();
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return new ActionResponse<Order>
+                {
+                    WasSuccess = false,
+                    Message = "El pedido o el inventario cambió mientras se actualizaba. Por favor intenta de nuevo."
+                };
+            }
+
             return new ActionResponse<Order>
             {
                 WasSuccess = true,
@@ -182,7 +202,15 @@ namespace Orders.Backend.Repositories.Implementations
                     product.Stock += orderDetail.Quantity;
                 }
             }
-            await _context.SaveChangesAsync();
         }
+
+        private static bool CanChange(OrderStatus from, OrderStatus to) => (from, to) switch
+        {
+            (OrderStatus.New, OrderStatus.Dispatched) => true,
+            (OrderStatus.New, OrderStatus.Cancelled) => true,
+            (OrderStatus.Dispatched, OrderStatus.Sent) => true,
+            (OrderStatus.Sent, OrderStatus.Confirmed) => true,
+            _ => false
+        };
     }
 }

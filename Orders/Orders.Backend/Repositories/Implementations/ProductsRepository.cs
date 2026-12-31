@@ -302,6 +302,14 @@ namespace Orders.Backend.Repositories.Implementations
                     Result = product
                 };
             }
+            catch (DbUpdateConcurrencyException)
+            {
+                return new ActionResponse<Product>
+                {
+                    WasSuccess = false,
+                    Message = "El inventario cambió mientras se guardaba. Vuelve a cargar el producto."
+                };
+            }
             catch (DbUpdateException)
             {
                 return new ActionResponse<Product>

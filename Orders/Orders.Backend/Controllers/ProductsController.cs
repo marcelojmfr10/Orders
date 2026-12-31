@@ -19,6 +19,10 @@ namespace Orders.Backend.Controllers
             _productsUnitOfWork = productsUnitOfWork;
         }
 
+        // Sin PUT genérico: reemplaza la entidad completa sin comprobar el inventario. Usar PUT full.
+        [NonAction]
+        public override Task<IActionResult> PutAsync(Product model) => Task.FromResult<IActionResult>(NotFound());
+
         [HttpDelete("{id}")]
         public override async Task<IActionResult> DeleteAsync(int id)
         {
