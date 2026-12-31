@@ -1,4 +1,5 @@
-﻿using Orders.Backend.UnitsOfWork.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using Orders.Backend.Data;
 using Orders.Shared.Entities;
 using Orders.Shared.Enums;
 using Orders.Shared.Responses;
@@ -7,113 +8,78 @@ namespace Orders.Backend.Helpers
 {
     public class OrdersHelper : IOrdersHelper
     {
-        private readonly IUsersUnitOfWork _usersUnitOfWork;
-        private readonly ITemporalOrdersUnitOfWork _temporalOrdersUnitOfWork;
-        private readonly IProductsUnitOfWork _productsUnitOfWork;
-        private readonly IOrdersUnitOfWork _ordersUnitOfWork;
+        private readonly DataContext _context;
 
-        public OrdersHelper(IUsersUnitOfWork usersUnitOfWork, ITemporalOrdersUnitOfWork temporalOrdersUnitOfWork, IProductsUnitOfWork productsUnitOfWork, IOrdersUnitOfWork ordersUnitOfWork)
+        public OrdersHelper(DataContext context)
         {
-            _usersUnitOfWork = usersUnitOfWork;
-            _temporalOrdersUnitOfWork = temporalOrdersUnitOfWork;
-            _productsUnitOfWork = productsUnitOfWork;
-            _ordersUnitOfWork = ordersUnitOfWork;
+            _context = context;
         }
 
         public async Task<ActionResponse<bool>> ProcessOrderAsync(string email, string remarks)
         {
-            var user = await _usersUnitOfWork.GetUserAsync(email);
+            var user = await _context.Users.FirstOrDefaultAsync(x => x.Email == email);
             if (user == null)
             {
-                return new ActionResponse<bool>
-                {
-                    WasSuccess = false,
-                    Message = "Usuario no válido"
-                };
+                return Fail("Usuario no válido");
             }
 
-            var actionTemporalOrders = await _temporalOrdersUnitOfWork.GetAsync(email);
-            if (!actionTemporalOrders.WasSuccess)
+            var temporalOrders = await _context.TemporalOrders
+                .Include(x => x.Product)
+                .Where(x => x.UserId == user.Id)
+                .ToListAsync();
+            if (temporalOrders.Count == 0)
             {
-                return new ActionResponse<bool>
-                {
-                    WasSuccess = false,
-                    Message = "No hay detalle en la orden"
-                };
+                return Fail("No hay detalle en la orden");
             }
 
-            var temporalOrders = actionTemporalOrders.Result as List<TemporalOrder>;
-            var response = await CheckInventoryAsync(temporalOrders!);
-            if (!response.WasSuccess)
+            if (temporalOrders.Any(x => x.Quantity <= 0))
             {
-                return response;
+                return Fail("Las cantidades deben ser mayores que cero.");
             }
 
-            var order = new Order
+            // Se suma por producto: el carrito puede tener varias líneas del mismo
+            var requested = temporalOrders.GroupBy(x => x.Product!);
+            foreach (var group in requested)
+            {
+                var product = group.Key;
+                var quantity = group.Sum(x => x.Quantity);
+                if (product.Stock < quantity)
+                {
+                    return Fail($"Lo sentimos no tenemos existencias suficientes del producto {product.Name}, para tomar su pedido. Por favor disminuir la cantidad o sustituirlo por otro.");
+                }
+
+                product.Stock -= quantity;
+            }
+
+            _context.Orders.Add(new Order
             {
                 Date = DateTime.UtcNow,
                 User = user,
                 Remarks = remarks,
-                OrderDetails = new List<OrderDetail>(),
-                OrderStatus = OrderStatus.New
-            };
+                OrderStatus = OrderStatus.New,
+                OrderDetails = temporalOrders.Select(x => new OrderDetail
+                {
+                    Product = x.Product,
+                    Price = x.Product!.Price,
+                    Quantity = x.Quantity,
+                    Remarks = x.Remarks,
+                }).ToList()
+            });
+            _context.TemporalOrders.RemoveRange(temporalOrders);
 
-            foreach (var temporalOrder in temporalOrders!)
+            try
             {
-                order.OrderDetails.Add(new OrderDetail
-                {
-                    Product = temporalOrder.Product,
-                    Quantity = temporalOrder.Quantity,
-                    Remarks = temporalOrder.Remarks,
-                });
-
-                var actionProduct = await _productsUnitOfWork.GetAsync(temporalOrder.Product!.Id);
-                if (actionProduct.WasSuccess)
-                {
-                    var product = actionProduct.Result;
-                    if (product != null)
-                    {
-                        product.Stock -= temporalOrder.Quantity;
-                        await _productsUnitOfWork.UpdateAsync(product);
-                    }
-                }
-
-                await _temporalOrdersUnitOfWork.DeleteAsync(temporalOrder.Id);
+                // Un único guardado: pedido, inventario y carrito se aplican juntos o no se aplica nada
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return Fail("El inventario cambió mientras se procesaba el pedido. Por favor intenta de nuevo.");
             }
 
-            await _ordersUnitOfWork.AddAsync(order);
-            return response;
+            return new ActionResponse<bool> { WasSuccess = true };
         }
 
-        private async Task<ActionResponse<bool>> CheckInventoryAsync(List<TemporalOrder> temporalOrders)
-        {
-            var response = new ActionResponse<bool>() { WasSuccess = true };
-            foreach (var temporalOrder in temporalOrders)
-            {
-                var actionProduct = await _productsUnitOfWork.GetAsync(temporalOrder.Product!.Id);
-                if (!actionProduct.WasSuccess)
-                {
-                    response.WasSuccess = false;
-                    response.Message = $"El producto {temporalOrder.Product!.Id}, ya no está disponible";
-                    return response;
-                }
-
-                var product = actionProduct.Result;
-                if (product == null)
-                {
-                    response.WasSuccess = false;
-                    response.Message = $"El producto {temporalOrder.Product!.Id}, ya no está disponible";
-                    return response;
-                }
-
-                if (product.Stock < temporalOrder.Quantity)
-                {
-                    response.WasSuccess = false;
-                    response.Message = $"Lo sentimos no tenemos existencias suficientes del producto {temporalOrder.Product!.Name}, para tomar su pedido. Por favor disminuir la cantidad o sustituirlo por otro.";
-                    return response;
-                }
-            }
-            return response;
-        }
+        private static ActionResponse<bool> Fail(string message) => new() { WasSuccess = false, Message = message };
     }
 }
