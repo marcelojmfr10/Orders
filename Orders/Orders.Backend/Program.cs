@@ -17,7 +17,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-// para evitar las referencias circulares se agregÛ, el cÛdigo a los controladores
+// para evitar las referencias circulares se agreg√≥, el c√≥digo a los controladores
 builder.Services.AddControllers().AddJsonOptions(x => x.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
@@ -57,7 +57,7 @@ builder.Services.AddSwaggerGen(c =>
 
 
 builder.Services.AddDbContext<DataContext>(x => x.UseSqlServer("name=LocalConnection"));
-builder.Services.AddTransient<SeedDb>(); // inyectar muy pocas veces (cosas que casi nunca se usan), y la almacena en un espacio de memoria donde no es tan r·pida
+builder.Services.AddTransient<SeedDb>(); // inyectar muy pocas veces (cosas que casi nunca se usan), y la almacena en un espacio de memoria donde no es tan r√°pida
 
 builder.Services.AddScoped<IFileStorage, FileStorage>();
 builder.Services.AddScoped<IMailHelper, MailHelper>();
