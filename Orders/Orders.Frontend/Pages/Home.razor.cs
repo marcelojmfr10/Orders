@@ -33,7 +33,7 @@ namespace Orders.Frontend.Pages
 
         protected override async Task OnInitializedAsync()
         {
-            await LoadAsync();
+            await LoadAsync(int.TryParse(Page, out var initialPage) && initialPage > 0 ? initialPage : 1);
         }
 
         protected async override Task OnParametersSetAsync()
@@ -79,9 +79,7 @@ namespace Orders.Frontend.Pages
         private async Task SelectedRecordsNumberAsync(int recordsnumber)
         {
             RecordsNumber = recordsnumber;
-            int page = 1;
-            await LoadAsync(page);
-            await SelectedPageAsync(page);
+            await LoadAsync();
         }
 
         private async Task FilterCallBack(string filter)
@@ -93,12 +91,12 @@ namespace Orders.Frontend.Pages
 
         private async Task SelectedPageAsync(int page)
         {
-            currentPage = page;
             await LoadAsync(page);
         }
 
         private async Task LoadAsync(int page = 1, string category = "")
         {
+            currentPage = page;
             if (!string.IsNullOrWhiteSpace(category))
             {
                 if (category == allCategories)
@@ -109,11 +107,6 @@ namespace Orders.Frontend.Pages
                 {
                     CategoryFilter = category;
                 }
-            }
-
-            if (!string.IsNullOrWhiteSpace(Page))
-            {
-                page = Convert.ToInt32(Page);
             }
 
             var ok = await LoadListAsync(page);
@@ -137,12 +130,12 @@ namespace Orders.Frontend.Pages
             var url = $"api/products?page={page}&RecordsNumber={RecordsNumber}";
             if (!string.IsNullOrEmpty(Filter))
             {
-                url += $"&filter={Filter}";
+                url += $"&filter={Uri.EscapeDataString(Filter)}";
             }
 
             if (!string.IsNullOrEmpty(CategoryFilter))
             {
-                url += $"&CategoryFilter={CategoryFilter}";
+                url += $"&CategoryFilter={Uri.EscapeDataString(CategoryFilter)}";
             }
 
             var response = await Repository.GetAsync<List<Product>>(url);
@@ -162,12 +155,12 @@ namespace Orders.Frontend.Pages
             var url = $"api/products/totalPages/?RecordsNumber={RecordsNumber}";
             if (!string.IsNullOrEmpty(Filter))
             {
-                url += $"&filter={Filter}";
+                url += $"&filter={Uri.EscapeDataString(Filter)}";
             }
 
             if (!string.IsNullOrEmpty(CategoryFilter))
             {
-                url += $"&CategoryFilter={CategoryFilter}";
+                url += $"&CategoryFilter={Uri.EscapeDataString(CategoryFilter)}";
             }
 
             var response = await Repository.GetAsync<int>(url);
@@ -182,9 +175,7 @@ namespace Orders.Frontend.Pages
 
         private async Task ApplyFilterAsync()
         {
-            int page = 1;
-            await LoadAsync(page);
-            await SelectedPageAsync(page);
+            await LoadAsync();
         }
 
         private async Task AddToCartAsync(int productId)

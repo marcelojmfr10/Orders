@@ -19,7 +19,7 @@ namespace Orders.Frontend.Pages.Auth
 
         protected async Task ConfirmAccountAsync()
         {
-            var responseHttp = await Repository.GetAsync($"/api/accounts/ConfirmEmail/?userId={UserId}&token={Token}");
+            var responseHttp = await Repository.GetAsync($"/api/accounts/ConfirmEmail/?userId={Uri.EscapeDataString(UserId)}&token={Uri.EscapeDataString(Token)}");
             if (responseHttp.Error)
             {
                 message = await responseHttp.GetErrorMessageAsync();

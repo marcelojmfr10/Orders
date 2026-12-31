@@ -21,15 +21,13 @@ namespace Orders.Frontend.Pages.Auth
 
         protected override async Task OnInitializedAsync()
         {
-            await LoadAsync();
+            await LoadAsync(int.TryParse(Page, out var initialPage) && initialPage > 0 ? initialPage : 1);
         }
 
         private async Task SelectedRecordsNumberAsync(int recordsnumber)
         {
             RecordsNumber = recordsnumber;
-            int page = 1;
-            await LoadAsync(page);
-            await SelectedPageAsync(page);
+            await LoadAsync();
         }
 
         private async Task FilterCallBack(string filter)
@@ -41,17 +39,12 @@ namespace Orders.Frontend.Pages.Auth
 
         private async Task SelectedPageAsync(int page)
         {
-            currentPage = page;
             await LoadAsync(page);
         }
 
         private async Task LoadAsync(int page = 1)
         {
-            if (!string.IsNullOrWhiteSpace(Page))
-            {
-                page = Convert.ToInt32(Page);
-            }
-
+            currentPage = page;
             var ok = await LoadListAsync(page);
             if (ok)
             {
@@ -73,7 +66,7 @@ namespace Orders.Frontend.Pages.Auth
             var url = $"api/accounts/all?page={page}&recordsnumber={RecordsNumber}";
             if (!string.IsNullOrEmpty(Filter))
             {
-                url += $"&filter={Filter}";
+                url += $"&filter={Uri.EscapeDataString(Filter)}";
             }
             var response = await Repository.GetAsync<List<User>>(url);
             if (response.Error)
@@ -92,7 +85,7 @@ namespace Orders.Frontend.Pages.Auth
             var url = $"api/accounts/totalPages?recordsnumber={RecordsNumber}";
             if (!string.IsNullOrEmpty(Filter))
             {
-                url += $"&filter={Filter}";
+                url += $"&filter={Uri.EscapeDataString(Filter)}";
             }
 
             var response = await Repository.GetAsync<int>(url);
