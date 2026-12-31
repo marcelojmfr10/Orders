@@ -11,7 +11,6 @@ namespace Orders.Frontend.Pages.Auth
     public partial class Login
     {
         private LoginDTO loginDTO = new();
-        private bool wasClose;
 
         [Inject] private NavigationManager NavigationManager { get; set; } = null!;
         [Inject] private SweetAlertService SweetAlertService { get; set; } = null!;
@@ -21,12 +20,6 @@ namespace Orders.Frontend.Pages.Auth
 
         private async Task LoginAsync()
         {
-            if (wasClose)
-            {
-                NavigationManager.NavigateTo("/");
-                return;
-            }
-
             var responseHttp = await Repository.PostAsync<LoginDTO, TokenDTO>("/api/accounts/Login", loginDTO);
             if (responseHttp.Error)
             {
@@ -41,8 +34,13 @@ namespace Orders.Frontend.Pages.Auth
 
         private async Task CloseModalAsync()
         {
-            wasClose = true;
-            await BlazoredModal.CloseAsync(ModalResult.Ok());
+            // Sin modal cuando se entra directamente a /Login
+            if (BlazoredModal is not null)
+            {
+                await BlazoredModal.CloseAsync(ModalResult.Ok());
+            }
+
+            NavigationManager.NavigateTo("/");
         }
     }
 }
