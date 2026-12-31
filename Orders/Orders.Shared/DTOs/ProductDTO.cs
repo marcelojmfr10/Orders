@@ -26,11 +26,13 @@ namespace Orders.Shared.DTOs
         [DisplayFormat(DataFormatString = "{0:C2}")]
         [Display(Name = "Precio")]
         [Required(ErrorMessage = "El campo {0} es obligatorio.")]
+        [Range(0, double.MaxValue, ErrorMessage = "El campo {0} no puede ser negativo.")]
         public decimal Price { get; set; }
 
         [DisplayFormat(DataFormatString = "{0:N2}")]
         [Display(Name = "Inventario")]
         [Required(ErrorMessage = "El campo {0} es obligatorio.")]
+        [Range(0, float.MaxValue, ErrorMessage = "El campo {0} no puede ser negativo.")]
         public float Stock { get; set; }
 
         public List<int>? ProductCategoryIds { get; set; }

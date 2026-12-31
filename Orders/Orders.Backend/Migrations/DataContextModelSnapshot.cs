@@ -233,6 +233,7 @@ namespace Orders.Backend.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<int>("OrderStatus")
+                        .IsConcurrencyToken()
                         .HasColumnType("int");
 
                     b.Property<string>("Remarks")
@@ -258,6 +259,9 @@ namespace Orders.Backend.Migrations
 
                     b.Property<int>("OrderId")
                         .HasColumnType("int");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
 
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
@@ -299,6 +303,7 @@ namespace Orders.Backend.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<float>("Stock")
+                        .IsConcurrencyToken()
                         .HasColumnType("real");
 
                     b.HasKey("Id");
