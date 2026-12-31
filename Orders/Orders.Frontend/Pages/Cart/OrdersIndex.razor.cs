@@ -22,30 +22,23 @@ namespace Orders.Frontend.Pages.Cart
 
         protected override async Task OnInitializedAsync()
         {
-            await LoadAsync();
+            await LoadAsync(int.TryParse(Page, out var initialPage) && initialPage > 0 ? initialPage : 1);
         }
 
         private async Task SelectedRecordsNumberAsync(int recordsnumber)
         {
             RecordsNumber = recordsnumber;
-            int page = 1;
-            await LoadAsync(page);
-            await SelectedPageAsync(page);
+            await LoadAsync();
         }
 
         private async Task SelectedPageAsync(int page)
         {
-            currentPage = page;
             await LoadAsync(page);
         }
 
         private async Task LoadAsync(int page = 1)
         {
-            if (!string.IsNullOrWhiteSpace(Page))
-            {
-                page = Convert.ToInt32(Page);
-            }
-
+            currentPage = page;
             var ok = await LoadListAsync(page);
             if (ok)
             {

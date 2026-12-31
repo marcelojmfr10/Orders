@@ -26,7 +26,7 @@ namespace Orders.Frontend.Pages.Categories
 
         protected async override Task OnInitializedAsync()
         {
-            await LoadAsync();
+            await LoadAsync(int.TryParse(Page, out var initialPage) && initialPage > 0 ? initialPage : 1);
         }
 
         private async Task ShowModalAsync(int id = 0, bool isEdit = false)
@@ -51,9 +51,7 @@ namespace Orders.Frontend.Pages.Categories
         private async Task SelectedRecordsNumberAsync(int recordsnumber)
         {
             RecordsNumber = recordsnumber;
-            int page = 1;
-            await LoadAsync(page);
-            await SelectedPageAsync(page);
+            await LoadAsync();
         }
 
         private async Task FilterCallback(string filter)
@@ -65,12 +63,6 @@ namespace Orders.Frontend.Pages.Categories
 
         private async Task SelectedPageAsync(int page)
         {
-            if (!string.IsNullOrWhiteSpace(Page))
-            {
-                page = Convert.ToInt32(Page);
-            }
-
-            currentPage = page;
             await LoadAsync(page);
         }
 
@@ -84,6 +76,7 @@ namespace Orders.Frontend.Pages.Categories
 
         private async Task LoadAsync(int page = 1)
         {
+            currentPage = page;
             var ok = await LoadListAsync(page);
             if (ok)
             {
@@ -97,7 +90,7 @@ namespace Orders.Frontend.Pages.Categories
             var url = $"api/categories?page={page}&recordsnumber={RecordsNumber}";
             if (!string.IsNullOrEmpty(Filter))
             {
-                url += $"&filter={Filter}";
+                url += $"&filter={Uri.EscapeDataString(Filter)}";
             }
 
             var responseHttp = await Repository.GetAsync<List<Category>>(url);
@@ -117,7 +110,7 @@ namespace Orders.Frontend.Pages.Categories
             var url = $"api/categories/totalPages?recordsnumber={RecordsNumber}";
             if (!string.IsNullOrEmpty(Filter))
             {
-                url += $"?filter={Filter}";
+                url += $"&filter={Uri.EscapeDataString(Filter)}";
             }
 
             var responseHttp = await Repository.GetAsync<int>(url);
@@ -138,9 +131,7 @@ namespace Orders.Frontend.Pages.Categories
 
         private async Task ApplyFilterAsync()
         {
-            int page = 1;
-            await LoadAsync(page);
-            await SelectedPageAsync(page);
+            await LoadAsync();
         }
 
         private async Task DeleteAsync(Category category)

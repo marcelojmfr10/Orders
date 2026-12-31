@@ -31,6 +31,13 @@ namespace Orders.Frontend.AuthenticationProviders
                 return _anonimous;
             }
 
+            if (!IsUsable(token.ToString()!))
+            {
+                await _jsRunTime.RemoveLocalStorage(_tokenKey);
+                _httpClient.DefaultRequestHeaders.Authorization = null;
+                return _anonimous;
+            }
+
             return BuildAuthenticationState(token.ToString()!);
         }
 
@@ -46,6 +53,18 @@ namespace Orders.Frontend.AuthenticationProviders
             await _jsRunTime.RemoveLocalStorage(_tokenKey);
             _httpClient.DefaultRequestHeaders.Authorization = null;
             NotifyAuthenticationStateChanged(Task.FromResult(_anonimous));
+        }
+
+        private static bool IsUsable(string token)
+        {
+            try
+            {
+                return new JwtSecurityTokenHandler().ReadJwtToken(token).ValidTo > DateTime.UtcNow;
+            }
+            catch (ArgumentException)
+            {
+                return false;
+            }
         }
 
         private AuthenticationState BuildAuthenticationState(string token)

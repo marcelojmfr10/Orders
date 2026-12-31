@@ -8,8 +8,8 @@
             <div class="card bg-light">
                 <div class="card-header justify-content-center">
                     <i class="bi bi-account-login" /> Iniciar Sesión
-                    <button class="btn btn-primary btn-sm float-end" @onclick=@(() => LoginAsync())><i class="bi bi-box-arrow-in-right" /> Iniciar Sesión</button>
-                    <button class="btn btn-sm mx-1 btn-danger float-end" @onclick=@(() => CloseModalAsync())><i class="bi bi-x-circle-fill" /> Cancelar</button>
+                    <button type="submit" class="btn btn-primary btn-sm float-end"><i class="bi bi-box-arrow-in-right" /> Iniciar Sesión</button>
+                    <button type="button" class="btn btn-sm mx-1 btn-danger float-end" @onclick=@(() => CloseModalAsync())><i class="bi bi-x-circle-fill" /> Cancelar</button>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">

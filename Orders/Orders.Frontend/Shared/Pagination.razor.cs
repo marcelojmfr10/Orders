@@ -88,8 +88,8 @@ namespace Orders.Frontend.Shared
                 }
             }
 
-            var linkNextEnable = CurrentPage != TotalPages;
-            var linkNextPage = CurrentPage != TotalPages ? CurrentPage + 1 : CurrentPage;
+            var linkNextEnable = CurrentPage < TotalPages;
+            var linkNextPage = linkNextEnable ? CurrentPage + 1 : CurrentPage;
             links.Add(new PageModel
             {
                 Text = "Siguiente",

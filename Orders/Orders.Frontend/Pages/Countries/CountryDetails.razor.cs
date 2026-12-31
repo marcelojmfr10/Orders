@@ -29,7 +29,7 @@ namespace Orders.Frontend.Pages.Countries
 
         protected override async Task OnInitializedAsync()
         {
-            await LoadAsync();
+            await LoadAsync(int.TryParse(Page, out var initialPage) && initialPage > 0 ? initialPage : 1);
         }
 
         private async Task ShowModalAsync(int id = 0, bool isEdit = false)
@@ -61,9 +61,7 @@ namespace Orders.Frontend.Pages.Countries
         private async Task SelectedRecordsNumberAsync(int recordsnumber)
         {
             RecordsNumber = recordsnumber;
-            int page = 1;
-            await LoadAsync(page);
-            await SelectedPageAsync(page);
+            await LoadAsync();
         }
 
         private void ValidateRecordsNumber()
@@ -76,17 +74,12 @@ namespace Orders.Frontend.Pages.Countries
 
         private async Task SelectedPageAsync(int page)
         {
-            if (!string.IsNullOrWhiteSpace(Page))
-            {
-                page = Convert.ToInt32(Page);
-            }
-
-            currentPage = page;
             await LoadAsync(page);
         }
 
         private async Task LoadAsync(int page = 1)
         {
+            currentPage = page;
             var ok = await LoadCountryAsync();
             if (ok)
             {
@@ -104,7 +97,7 @@ namespace Orders.Frontend.Pages.Countries
             var url = $"api/states/totalPages?id={CountryId}&recordsnumber={RecordsNumber}";
             if (!string.IsNullOrEmpty(Filter))
             {
-                url+= $"&filter={Filter}";
+                url+= $"&filter={Uri.EscapeDataString(Filter)}";
             }
 
             var responseHttp = await Repository.GetAsync<int>(url);
@@ -123,7 +116,7 @@ namespace Orders.Frontend.Pages.Countries
             var url = $"api/states/?id={CountryId}&page={page}&recordsnumber={RecordsNumber}";
             if (!string.IsNullOrEmpty(Filter))
             {
-                url+= $"&filter={Filter}";
+                url+= $"&filter={Uri.EscapeDataString(Filter)}";
             }
 
             var responseHttp = await Repository.GetAsync<List<State>>(url);
@@ -139,9 +132,7 @@ namespace Orders.Frontend.Pages.Countries
 
         private async Task ApplyFilterAsync()
         {
-            int page = 1;
-            await LoadAsync(page);
-            await SelectedPageAsync(page);
+            await LoadAsync();
         }
 
         private async Task<bool> LoadCountryAsync()

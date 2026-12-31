@@ -23,6 +23,10 @@ namespace Orders.Frontend.Repositories
             }
 
             var statusCode = HttpResponseMessage.StatusCode;
+            if (statusCode == HttpStatusCode.ServiceUnavailable)
+            {
+                return await HttpResponseMessage.Content.ReadAsStringAsync();
+            }
             if (statusCode == HttpStatusCode.NotFound)
             {
                 return "Recurso no encontrado.";

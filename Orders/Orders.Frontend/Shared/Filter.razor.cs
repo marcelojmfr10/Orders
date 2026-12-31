@@ -10,7 +10,8 @@ namespace Orders.Frontend.Shared
 
         private async Task CleanFilterAsync()
         {
-            await Callback(string.Empty);
+            TextToFilter = string.Empty;
+            await Callback(TextToFilter);
         }
 
         private async Task ApplyFilterAsync()
