@@ -9,7 +9,7 @@ using Orders.Shared.Entities;
 namespace Orders.Backend.Controllers
 {
     [ApiController]
-    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Admin")]
     [Route("api/[controller]")]
     public class CategoriesController : GenericController<Category>
     {

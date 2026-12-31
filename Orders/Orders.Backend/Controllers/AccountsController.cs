@@ -6,6 +6,7 @@ using Orders.Backend.Helpers;
 using Orders.Backend.UnitsOfWork.Interfaces;
 using Orders.Shared.DTOs;
 using Orders.Shared.Entities;
+using Orders.Shared.Enums;
 using Orders.Shared.Responses;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -33,6 +34,7 @@ namespace Orders.Backend.Controllers
         }
 
         [HttpGet("all")]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Admin")]
         public async Task<IActionResult> GetAsync([FromQuery] PaginationDTO pagination)
         {
             var response = await _usersUnitOfWork.GetAsync(pagination);
@@ -44,6 +46,7 @@ namespace Orders.Backend.Controllers
         }
 
         [HttpGet("totalPages")]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Admin")]
         public async Task<IActionResult> GetPagesAsync([FromQuery] PaginationDTO pagination)
         {
             var action = await _usersUnitOfWork.GetTotalPagesAsync(pagination);
@@ -60,7 +63,7 @@ namespace Orders.Backend.Controllers
             var user = await _usersUnitOfWork.GetUserAsync(model.Email);
             if(user == null)
             {
-                return NotFound();
+                return NoContent();
             }
 
             var myToken = await _usersUnitOfWork.GeneratePasswordResetTokenAsync(user);
@@ -108,7 +111,7 @@ namespace Orders.Backend.Controllers
             var user = await _usersUnitOfWork.GetUserAsync(model.Email);
             if(user == null)
             {
-                return NotFound();
+                return NoContent();
             }
 
             var response = await SendConfirmationEmailAsync(user);
@@ -190,12 +193,30 @@ namespace Orders.Backend.Controllers
         [HttpPost("CreateUser")]
         public async Task<IActionResult> CreateUser([FromBody] UserDTO model)
         {
-            User user = model;
+            if (model.UserType == UserType.Admin && !User.IsInRole(UserType.Admin.ToString()))
+            {
+                return Forbid();
+            }
+
+            // Solo se copian los campos que el cliente puede decidir
+            var user = new User
+            {
+                UserName = model.Email,
+                Email = model.Email,
+                Document = model.Document,
+                FirstName = model.FirstName,
+                LastName = model.LastName,
+                Address = model.Address,
+                PhoneNumber = model.PhoneNumber,
+                Photo = model.Photo,
+                CityId = model.CityId,
+                UserType = model.UserType
+            };
 
             if (!string.IsNullOrEmpty(model.Photo))
             {
                 var photoUser = Convert.FromBase64String(model.Photo);
-                model.Photo = await _fileStorage.SaveFileAsync(photoUser, ".jpg", _container);
+                user.Photo = await _fileStorage.SaveFileAsync(photoUser, ".jpg", _container);
             }
 
             var result = await _usersUnitOfWork.AddUserAsync(user, model.Password);
