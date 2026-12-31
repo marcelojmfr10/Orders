@@ -28,6 +28,11 @@ namespace Orders.Frontend.Pages.Auth
         protected override async Task OnInitializedAsync()
         {
             await LoadUserAsync();
+            if (user is null)
+            {
+                return;
+            }
+
             await LoadCountriesAsync();
             await LoadStatesAsync(user!.City!.State!.Country!.Id);
             await LoadCitiesAsync(user!.City!.State!.Id);

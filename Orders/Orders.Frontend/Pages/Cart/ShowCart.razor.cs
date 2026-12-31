@@ -29,7 +29,17 @@ namespace Orders.Frontend.Pages.Cart
             try
             {
                 var responseHppt = await Repository.GetAsync<List<TemporalOrder>>("api/temporalOrders/my");
-                temporalOrders = responseHppt.Response!;
+                if (responseHppt.Error)
+                {
+                    temporalOrders = new();
+                    var message = await responseHppt.GetErrorMessageAsync();
+                    await SweetAlertService.FireAsync("Error", message, SweetAlertIcon.Error);
+                }
+                else
+                {
+                    temporalOrders = responseHppt.Response!;
+                }
+
                 sumQuantity = temporalOrders.Sum(x => x.Quantity);
                 sumValue = temporalOrders.Sum(x => x.Value);
             }
