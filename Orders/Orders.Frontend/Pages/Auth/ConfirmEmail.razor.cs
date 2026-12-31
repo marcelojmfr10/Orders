@@ -28,7 +28,7 @@ namespace Orders.Frontend.Pages.Auth
                 return;
             }
 
-            await SweetAlertService.FireAsync("Confirmación", "Gracias por confirmar su email, ahora puedes ingresar al sistema.", SweetAlertIcon.Info);
+            await SweetAlertService.FireAsync("ConfirmaciÃ³n", "Gracias por confirmar su email, ahora puedes ingresar al sistema.", SweetAlertIcon.Info);
             //NavigationManager.NavigateTo("/Login");
             Modal.Show<Login>();
         }

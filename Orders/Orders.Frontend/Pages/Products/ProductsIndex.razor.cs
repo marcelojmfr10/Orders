@@ -123,8 +123,8 @@ namespace Orders.Frontend.Pages.Products
         {
             var result = await SweetAlertService.FireAsync(new SweetAlertOptions
             {
-                Title = "Confirmación",
-                Text = $"¿Estás seguro de borrar el producto?",
+                Title = "ConfirmaciÃ³n",
+                Text = $"Â¿EstÃ¡s seguro de borrar el producto?",
                 Icon = SweetAlertIcon.Question,
                 ShowCancelButton = true
             });
@@ -157,7 +157,7 @@ namespace Orders.Frontend.Pages.Products
                 ShowConfirmButton = true,
                 Timer = 3000
             });
-            await toast.FireAsync(icon: SweetAlertIcon.Success, message: "Registro borrado con éxito.");
+            await toast.FireAsync(icon: SweetAlertIcon.Success, message: "Registro borrado con Ã©xito.");
         }
     }
 }
