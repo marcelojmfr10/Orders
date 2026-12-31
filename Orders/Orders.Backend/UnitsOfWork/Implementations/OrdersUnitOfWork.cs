@@ -21,6 +21,6 @@ namespace Orders.Backend.UnitsOfWork.Implementations
 
         public async Task<ActionResponse<Order>> UpdateFullAsync(string email, OrderDTO orderDTO) => await _ordersRepository.UpdateFullAsync(email, orderDTO);
 
-        public override async Task<ActionResponse<Order>> GetAsync(int id) => await _ordersRepository.GetAsync(id);
+        public async Task<ActionResponse<Order>> GetAsync(string email, int id) => await _ordersRepository.GetAsync(email, id);
     }
 }

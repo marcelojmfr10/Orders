@@ -83,8 +83,20 @@ namespace Orders.Backend.Repositories.Implementations
             };
         }
 
-        public override async Task<ActionResponse<Order>> GetAsync(int id)
+        public async Task<ActionResponse<Order>> GetAsync(string email, int id)
         {
+            var user = await _usersRepository.GetUserAsync(email);
+            if (user == null)
+            {
+                return new ActionResponse<Order>
+                {
+                    WasSuccess = false,
+                    Message = "Usuario no existe"
+                };
+            }
+
+            var isAdmin = await _usersRepository.IsUserInRoleAsync(user, UserType.Admin.ToString());
+
             var order = await _context.Orders
                 .Include(s => s.User!)
                 .ThenInclude(u => u.City!)
@@ -95,7 +107,7 @@ namespace Orders.Backend.Repositories.Implementations
                 .ThenInclude(p => p.ProductImages)
                 .FirstOrDefaultAsync(s => s.Id == id);
 
-            if (order == null)
+            if (order == null || (!isAdmin && order.UserId != user.Id))
             {
                 return new ActionResponse<Order>
                 {
@@ -136,7 +148,7 @@ namespace Orders.Backend.Repositories.Implementations
             var order = await _context.Orders
                 .Include(s => s.OrderDetails)
                 .FirstOrDefaultAsync(s => s.Id == orderDTO.Id);
-            if (order == null)
+            if (order == null || (!isAdmin && order.UserId != user.Id))
             {
                 return new ActionResponse<Order>
                 {

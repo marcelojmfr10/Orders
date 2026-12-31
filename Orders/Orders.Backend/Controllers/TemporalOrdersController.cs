@@ -10,19 +10,20 @@ namespace Orders.Backend.Controllers
     [ApiController]
     [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
     [Route("api/[controller]")]
-    public class TemporalOrdersController : GenericController<TemporalOrder>
+    // No hereda de GenericController: sus endpoints exponen los carritos de todos
+    public class TemporalOrdersController : ControllerBase
     {
         private readonly ITemporalOrdersUnitOfWork _temporalOrdersUnitOfWork;
 
-        public TemporalOrdersController(IGenericUnitOfWork<TemporalOrder> unitOfWork, ITemporalOrdersUnitOfWork temporalOrdersUnitOfWork) : base(unitOfWork)
+        public TemporalOrdersController(ITemporalOrdersUnitOfWork temporalOrdersUnitOfWork)
         {
             _temporalOrdersUnitOfWork = temporalOrdersUnitOfWork;
         }
 
         [HttpGet("{id}")]
-        public override async Task<IActionResult> GetAsync(int id)
+        public async Task<IActionResult> GetAsync(int id)
         {
-            var response = await _temporalOrdersUnitOfWork.GetAsync(id);
+            var response = await _temporalOrdersUnitOfWork.GetAsync(User.Identity!.Name!, id);
             if (response.WasSuccess)
             {
                 return Ok(response.Result);
@@ -33,7 +34,7 @@ namespace Orders.Backend.Controllers
         [HttpPut("full")]
         public async Task<IActionResult> PutFullAsync(TemporalOrderDTO temporalOrderDTO)
         {
-            var response = await _temporalOrdersUnitOfWork.PutFullAsync(temporalOrderDTO);
+            var response = await _temporalOrdersUnitOfWork.PutFullAsync(User.Identity!.Name!, temporalOrderDTO);
             if (response.WasSuccess)
             {
                 return Ok(response.Result);
@@ -53,7 +54,7 @@ namespace Orders.Backend.Controllers
         }
 
         [HttpGet("my")]
-        public override async Task<IActionResult> GetAsync()
+        public async Task<IActionResult> GetAsync()
         {
             var response = await _temporalOrdersUnitOfWork.GetAsync(User.Identity!.Name!);
             if (response.WasSuccess)
@@ -61,6 +62,17 @@ namespace Orders.Backend.Controllers
                 return Ok(response.Result);
             }
             return BadRequest(response.Message);
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteAsync(int id)
+        {
+            var response = await _temporalOrdersUnitOfWork.DeleteAsync(User.Identity!.Name!, id);
+            if (response.WasSuccess)
+            {
+                return NoContent();
+            }
+            return NotFound(response.Message);
         }
 
         [HttpGet("count")]
