@@ -6,7 +6,8 @@ namespace Orders.Backend.Helpers
     {
         public static IQueryable<T> Paginate<T>(this IQueryable<T> queryable, PaginationDTO pagination)
         {
-            return queryable.Skip((pagination.Page - 1) * pagination.RecordsNumber).Take(pagination.RecordsNumber); // skip: cuántos te vas a soltar, take: cuántos te vas a traer
+            var skip = (int)Math.Min((long)(pagination.Page - 1) * pagination.RecordsNumber, int.MaxValue);
+            return queryable.Skip(skip).Take(pagination.RecordsNumber); // skip: cuántos te vas a soltar, take: cuántos te vas a traer
         }
     }
 }

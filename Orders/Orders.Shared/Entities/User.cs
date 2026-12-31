@@ -3,6 +3,7 @@ using Orders.Shared.Enums;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -11,6 +12,15 @@ namespace Orders.Shared.Entities
 {
     public class User : IdentityUser
     {
+        [JsonIgnore]
+        public override string? PasswordHash { get; set; }
+
+        [JsonIgnore]
+        public override string? SecurityStamp { get; set; }
+
+        [JsonIgnore]
+        public override string? ConcurrencyStamp { get; set; }
+
         [Display(Name = "Documento")]
         [MaxLength(20, ErrorMessage = "El campo {0} debe tener máximo {1} caracteres.")]
         [Required(ErrorMessage = "El campo {0} es obligatorio.")]

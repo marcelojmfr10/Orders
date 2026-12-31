@@ -140,7 +140,14 @@ namespace Orders.Backend.Repositories.Implementations
 
         public async Task<SignInResult> LoginAsync(LoginDTO model)
         {
-            return await _signInManager.PasswordSignInAsync(model.Email, model.Password, false, true);
+            // Sin cookie: la API solo autentica con JWT
+            var user = await _userManager.FindByNameAsync(model.Email);
+            if (user == null)
+            {
+                return SignInResult.Failed;
+            }
+
+            return await _signInManager.CheckPasswordSignInAsync(user, model.Password, true);
         }
 
         public async Task LogoutAsync()

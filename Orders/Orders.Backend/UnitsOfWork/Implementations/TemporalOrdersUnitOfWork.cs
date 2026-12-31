@@ -21,8 +21,10 @@ namespace Orders.Backend.UnitsOfWork.Implementations
 
         public async Task<ActionResponse<int>> GetCountAsync(string email) => await _temporalOrdersRepository.GetCountAsync(email);
 
-        public async Task<ActionResponse<TemporalOrder>> PutFullAsync(TemporalOrderDTO temporalOrderDTO) => await _temporalOrdersRepository.PutFullAsync(temporalOrderDTO);
+        public async Task<ActionResponse<TemporalOrder>> PutFullAsync(string email, TemporalOrderDTO temporalOrderDTO) => await _temporalOrdersRepository.PutFullAsync(email, temporalOrderDTO);
 
-        public override async Task<ActionResponse<TemporalOrder>> GetAsync(int id) => await _temporalOrdersRepository.GetAsync(id);
+        public async Task<ActionResponse<TemporalOrder>> GetAsync(string email, int id) => await _temporalOrdersRepository.GetAsync(email, id);
+
+        public async Task<ActionResponse<TemporalOrder>> DeleteAsync(string email, int id) => await _temporalOrdersRepository.DeleteAsync(email, id);
     }
 }

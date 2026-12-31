@@ -36,7 +36,7 @@ namespace Orders.Backend.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetAsync(int id)
         {
-            var response = await _ordersUnitOfWork.GetAsync(id);
+            var response = await _ordersUnitOfWork.GetAsync(User.Identity!.Name!, id);
             if (response.WasSuccess)
             {
                 return Ok(response.Result);

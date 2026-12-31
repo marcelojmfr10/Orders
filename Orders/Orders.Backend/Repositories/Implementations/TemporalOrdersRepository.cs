@@ -87,6 +87,23 @@ namespace Orders.Backend.Repositories.Implementations
             };
         }
 
+        public async Task<ActionResponse<TemporalOrder>> DeleteAsync(string email, int id)
+        {
+            var temporalOrder = await _context.TemporalOrders.FirstOrDefaultAsync(x => x.Id == id && x.User!.Email == email);
+            if (temporalOrder == null)
+            {
+                return new ActionResponse<TemporalOrder>
+                {
+                    WasSuccess = false,
+                    Message = "Registro no encontrado"
+                };
+            }
+
+            _context.Remove(temporalOrder);
+            await _context.SaveChangesAsync();
+            return new ActionResponse<TemporalOrder> { WasSuccess = true };
+        }
+
         public async Task<ActionResponse<int>> GetCountAsync(string email)
         {
             var count = await _context.TemporalOrders
@@ -100,9 +117,9 @@ namespace Orders.Backend.Repositories.Implementations
             };
         }
 
-        public async Task<ActionResponse<TemporalOrder>> PutFullAsync(TemporalOrderDTO temporalOrderDTO)
+        public async Task<ActionResponse<TemporalOrder>> PutFullAsync(string email, TemporalOrderDTO temporalOrderDTO)
         {
-            var currentTemporalOrder = await _context.TemporalOrders.FirstOrDefaultAsync(x => x.Id == temporalOrderDTO.Id);
+            var currentTemporalOrder = await _context.TemporalOrders.FirstOrDefaultAsync(x => x.Id == temporalOrderDTO.Id && x.User!.Email == email);
             if (currentTemporalOrder == null)
             {
                 return new ActionResponse<TemporalOrder>
@@ -124,7 +141,7 @@ namespace Orders.Backend.Repositories.Implementations
             };
         }
 
-        public override async Task<ActionResponse<TemporalOrder>> GetAsync(int id)
+        public async Task<ActionResponse<TemporalOrder>> GetAsync(string email, int id)
         {
             var temporalOrder = await _context.TemporalOrders
                 .Include(ts => ts.User!)
@@ -133,7 +150,7 @@ namespace Orders.Backend.Repositories.Implementations
                 .ThenInclude(pc => pc.Category)
                 .Include(ts => ts.Product!)
                 .ThenInclude(p => p.ProductImages)
-                .FirstOrDefaultAsync(x => x.Id == id);
+                .FirstOrDefaultAsync(x => x.Id == id && x.User!.Email == email);
 
             if (temporalOrder == null)
             {

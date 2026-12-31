@@ -17,11 +17,10 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-// para evitar las referencias circulares se agregÛ, el cÛdigo a los controladores
+// para evitar las referencias circulares se agreg√≥, el c√≥digo a los controladores
 builder.Services.AddControllers().AddJsonOptions(x => x.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
 
 builder.Services.AddSwaggerGen(c =>
 {
@@ -57,7 +56,7 @@ builder.Services.AddSwaggerGen(c =>
 
 
 builder.Services.AddDbContext<DataContext>(x => x.UseSqlServer("name=LocalConnection"));
-builder.Services.AddTransient<SeedDb>(); // inyectar muy pocas veces (cosas que casi nunca se usan), y la almacena en un espacio de memoria donde no es tan r·pida
+builder.Services.AddTransient<SeedDb>(); // inyectar muy pocas veces (cosas que casi nunca se usan), y la almacena en un espacio de memoria donde no es tan r√°pida
 
 builder.Services.AddScoped<IFileStorage, FileStorage>();
 builder.Services.AddScoped<IMailHelper, MailHelper>();
@@ -108,7 +107,12 @@ builder.Services.AddIdentity<User, IdentityRole>(x =>
     .AddEntityFrameworkStores<DataContext>()
     .AddDefaultTokenProviders();
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+// Identity registra cookies como esquema por defecto; la API usa JWT
+builder.Services.AddAuthentication(x =>
+{
+    x.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    x.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
     .AddJwtBearer(x => x.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuer = false,
@@ -134,10 +138,9 @@ void SeedData(WebApplication app)
 }
 
 app.UseCors(x => x
+    .WithOrigins(app.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [])
     .AllowAnyMethod()
-    .AllowAnyHeader()
-    .SetIsOriginAllowed(origin => true)
-    .AllowCredentials());
+    .AllowAnyHeader());
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

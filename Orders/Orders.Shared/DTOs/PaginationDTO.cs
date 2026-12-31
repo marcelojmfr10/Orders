@@ -9,8 +9,11 @@ namespace Orders.Shared.DTOs
     public class PaginationDTO
     {
         public int Id { get; set; }
-        public int Page { get; set; } = 1;
-        public int RecordsNumber { get; set; } = 10;
+        private int _page = 1;
+        private int _recordsNumber = 10;
+
+        public int Page { get => _page; set => _page = value < 1 ? 1 : value; }
+        public int RecordsNumber { get => _recordsNumber; set => _recordsNumber = value < 1 ? 10 : value; }
         public string? Filter { get; set; }
         public string? CategoryFilter { get; set; }
     }
